@@ -1,0 +1,42 @@
+1 .
+الeventloop هي طريقة او ألية تنظيم وتنفيذ العمليات علي node.js يعني هي اه single thread  والجافا اسكربت syncronus بس بتنفذ العمليات الasyncronus
+عن طريق تقسيمهم ل3 عمليات وهم 
+timers operations , long running operations , os operations
+وبتنفذهم بخمس خطوات بالترتيب وبمجرد ما يخلصوا بتلف عليهم تاني وهكذا الخ
+1. any setTimeOut or setInterval are ready to execute
+2. any long or os operation are ready to execute
+3. take a breack
+4. any immediate to execute
+5.process.nextTick()
+
+2.
+libuv هي مكتبة مكتوبة بلغة c وهي الاساس في تنفيذ العمليات الasyncronus يعني هي اللي بتنفذ الeventloop  لما بيكون في عمليات تقيلة زي الكريبتو أوالfs
+ف بتدخلهم في thread pool وغالبا ما بيكونوا 4 threads افتراضيين بمجرد ما يخلصوا بترجعهم للevent loop to execute
+وتتنفذ بعد كده في الmain thread
+
+3.
+nodejs components : v8 - libuv - nodejs api
+طريقة التنفيذ :
+1. لو في اي عملية او طلب api بيبعتها علطول لل libuv يقوم بدوره
+2. في libuv
+a. لو العمليات متعلقة بنظام التشغيل زي الnetworking فهي مش بتحتاج اي thread وبتتنفذ علطول
+b. لو عمليات متدعمهاش انظمة التشغيل زي الكريبتو بتضعها في الthread pool 
+3. لما العمليات تخلص  في thread pool بتتبعت واحد ورا التاني علي حسب ما ياخدوا وقت ال call back علي queue لانتظار دورها في التنفيذ
+4.الeventloop بتشوف هل call stack فارغ ولا لا .. لو فارغ بتقوم بسحب الcall back من queue وتنفذه علي الstack 
+وبردو زي ما وضحنا في اجابة اول سؤال عن ال event loop
+
+4.
+call stack  بتنفذ الكود الرئيسي علي main thread
+لما بيكون في عملية async بتروح libuv يخلص وقته ويروح علي event queue زي مكان او صف الانتظار للتنفيذ بعد كده علي call stack بمجرد ما يكون فارغ
+وهنا ييجي دور event loop اللي بينسق بين call stack , event queue في تنظيم وترتيب التنفيذ علي stack
+
+5.
+ال Thread Pool هو مجموعة من ال Threads  التي يتم إنشاؤها وإدارتها بواسطة مكتبة Libuv في Node.js
+ (Default Size) لل Thread Pool في Node.js هو 4 Threads. هذا الحجم مناسب لمعظم التطبيقات.
+ لو عاوزة اشغله بنظام 8 threads علي الويندوز عندي بكتب الامر ده علي cmd 
+ set UV_THREADPOOL_SIZE=8
+node app.js
+
+6.
+Node.js بيعتمد على الـ Non-blocking عشان يضمن إن الـ Main Thread يفضل فاضي ومستعد يستقبل طلبات جديدة على طول، وده سر سرعته ولما بيشوف عملية بتاخد وقت syncronus مش بيقف عندها بيبعتها علي الworker threads لحد ما يخلصوا يرجعوا علي الmain thread
+وزي ما وضحنا في اجابات الاسئلة اللي فاتت بردو
